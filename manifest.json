@@ -1,0 +1,11 @@
+{
+    "id": "templater-obsidian",
+    "name": "Templater 模板",
+    "version": "1.21.0",
+    "minAppVersion": "0.16.0",
+    "description": "创建和使用模板",
+    "author": "SilentVoid13",
+    "authorUrl": "https://github.com/SilentVoid13",
+    "fundingUrl": "https://github.com/sponsors/SilentVoid13",
+    "isDesktopOnly": false
+}

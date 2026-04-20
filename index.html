@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Templater 模板 - Obsidian 插件中文版</title>
+    <style>
+        :root {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-tertiary: #0f3460;
+            --accent: #e94560;
+            --text-primary: #eaeaea;
+            --text-secondary: #a0a0a0;
+            --success: #4ade80;
+            --border: #2a2a4a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: linear-gradient(180deg, rgba(233,69,96,0.1) 0%, transparent 100%);
+        }
+
+        .logo {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(90deg, #fff, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .badges {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: var(--bg-tertiary);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            border: 1px solid var(--border);
+        }
+
+        .badge.version {
+            background: var(--accent);
+            color: white;
+            border: none;
+        }
+
+        /* Download Section */
+        .download-section {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #d63650;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+            transform: translateY(-2px);
+        }
+
+        /* Preview Section */
+        .preview-section {
+            margin-top: 4rem;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background: var(--accent);
+            margin: 1rem auto 0;
+            border-radius: 2px;
+        }
+
+        /* Settings Preview */
+        .settings-preview {
+            background: var(--bg-secondary);
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .settings-header {
+            background: var(--bg-tertiary);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .settings-header-icon {
+            font-size: 1.5rem;
+        }
+
+        .settings-header-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .settings-body {
+            padding: 1.5rem;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--bg-primary);
+            border-radius: 0.5rem;
+            margin-bottom: 0.75rem;
+            border: 1px solid var(--border);
+            transition: all 0.2s ease;
+        }
+
+        .setting-item:hover {
+            border-color: var(--accent);
+            transform: translateX(5px);
+        }
+
+        .setting-label {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .setting-name {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .setting-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .setting-control {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Toggle Switch */
+        .toggle {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            background: var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .toggle.active {
+            background: var(--accent);
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s ease;
+        }
+
+        .toggle.active::after {
+            transform: translateX(20px);
+        }
+
+        /* Input Field */
+        .input-field {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            width: 200px;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .feature-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px rgba(233,69,96,0.1);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-desc {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Comparison Table */
+        .comparison-section {
+            margin-top: 4rem;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-secondary);
+            border-radius: 1rem;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 1rem 1.5rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .comparison-table th {
+            background: var(--bg-tertiary);
+            font-weight: 600;
+        }
+
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .comparison-table tr:hover td {
+            background: rgba(233,69,96,0.05);
+        }
+
+        .cn-text {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            margin-top: 4rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .setting-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .settings-header {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        /* Animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">📝</div>
+        <h1>Templater 模板</h1>
+        <p class="subtitle">Obsidian 强大模板插件的中文汉化版</p>
+        <div class="badges">
+            <span class="badge version">v1.21.0</span>
+            <span class="badge">Obsidian 0.16+</span>
+            <span class="badge">MIT License</span>
+            <span class="badge">完全免费</span>
+        </div>
+        <div class="download-section">
+            <a href="https://github.com/Yungong/Templater-CN/releases" class="btn btn-primary">
+                ⬇️ 下载插件
+            </a>
+            <a href="https://github.com/Yungong/Templater-CN" class="btn btn-secondary">
+                📂 查看源码
+            </a>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Preview Section -->
+        <section class="preview-section">
+            <h2 class="section-title">界面预览</h2>
+            <div class="settings-preview animate-in">
+                <div class="settings-header">
+                    <span class="settings-header-icon">⚙️</span>
+                    <span class="settings-header-title">Templater 模板 - 设置</span>
+                </div>
+                <div class="settings-body">
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <span class="setting-name">模板文件夹位置</span>
+                            <span class="setting-desc">指定模板文件存放的文件夹路径</span>
+                        </div>
+                        <div class="setting-control">
+                            <input type="text" class="input-field" value="templates/" placeholder="templates/">
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <span class="setting-name">内部变量和函数</span>
+                            <span class="setting-desc">启用 Templater 内置的变量和函数功能</span>
+                        </div>
+                        <div class="setting-control">
+                            <div class="toggle active"></div>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <span class="setting-name">用户脚本函数</span>
+                            <span class="setting-desc">启用用户自定义脚本函数功能</span>
+                        </div>
+                        <div class="setting-control">
+                            <div class="toggle active"></div>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <span class="setting-name">语法高亮（桌面端）</span>
+                            <span class="setting-desc">在模板编辑界面启用语法高亮显示</span>
+                        </div>
+                        <div class="setting-control">
+                            <div class="toggle active"></div>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <span class="setting-name">自动跳转到光标</span>
+                            <span class="setting-desc">插入模板后自动将光标移动到指定位置</span>
+                        </div>
+                        <div class="setting-control">
+                            <div class="toggle active"></div>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <span class="setting-name">在新文件创建时触发 Templater</span>
+                            <span class="setting-desc">创建新文件时自动执行模板插入</span>
+                        </div>
+                        <div class="setting-control">
+                            <div class="toggle"></div>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <span class="setting-name">文件夹模板</span>
+                            <span class="setting-desc">为特定文件夹配置专属模板</span>
+                        </div>
+                        <div class="setting-control">
+                            <div class="toggle active"></div>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <span class="setting-name">启动模板</span>
+                            <span class="setting-desc">在 Obsidian 启动时自动执行的模板</span>
+                        </div>
+                        <div class="setting-control">
+                            <div class="toggle"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="preview-section">
+            <h2 class="section-title">功能特点</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📁</div>
+                    <h3 class="feature-title">文件夹模板</h3>
+                    <p class="feature-desc">为每个文件夹设置专属模板，创建文件时自动应用对应的模板规则</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⌨️</div>
+                    <h3 class="feature-title">快捷键绑定</h3>
+                    <p class="feature-desc">自定义快捷键，一键插入常用模板，提升写作效率</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📜</div>
+                    <h3 class="feature-title">内部函数</h3>
+                    <p class="feature-desc">丰富的内置函数，支持日期时间、文件信息、随机内容等动态插入</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔧</div>
+                    <h3 class="feature-title">用户脚本</h3>
+                    <p class="feature-desc">支持 JavaScript 脚本，可以创建完全自定义的模板函数</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <h3 class="feature-title">语法高亮</h3>
+                    <p class="feature-desc">模板编辑界面支持代码高亮显示，编写模板更轻松</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🚀</div>
+                    <h3 class="feature-title">启动模板</h3>
+                    <p class="feature-desc">Obsidian 启动时自动执行模板，完美适配工作流</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Comparison Section -->
+        <section class="comparison-section">
+            <h2 class="section-title">汉化对比</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>功能</th>
+                        <th>原版（英文）</th>
+                        <th>汉化版（中文）</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>插件名称</td>
+                        <td>Templater</td>
+                        <td class="cn-text">Templater 模板</td>
+                    </tr>
+                    <tr>
+                        <td>模板文件夹</td>
+                        <td>Template folder location</td>
+                        <td class="cn-text">模板文件夹位置</td>
+                    </tr>
+                    <tr>
+                        <td>语法高亮</td>
+                        <td>Syntax highlighting on desktop</td>
+                        <td class="cn-text">语法高亮（桌面端）</td>
+                    </tr>
+                    <tr>
+                        <td>自动跳转</td>
+                        <td>Automatic jump to cursor</td>
+                        <td class="cn-text">自动跳转到光标</td>
+                    </tr>
+                    <tr>
+                        <td>文件夹模板</td>
+                        <td>Folder templates</td>
+                        <td class="cn-text">文件夹模板</td>
+                    </tr>
+                    <tr>
+                        <td>启动模板</td>
+                        <td>Startup templates</td>
+                        <td class="cn-text">启动模板</td>
+                    </tr>
+                    <tr>
+                        <td>用户脚本</td>
+                        <td>User script functions</td>
+                        <td class="cn-text">用户脚本函数</td>
+                    </tr>
+                    <tr>
+                        <td>提交按钮</td>
+                        <td>Submit</td>
+                        <td class="cn-text">提交</td>
+                    </tr>
+                    <tr>
+                        <td>取消按钮</td>
+                        <td>Cancel</td>
+                        <td class="cn-text">取消</td>
+                    </tr>
+                    <tr>
+                        <td>已取消输入</td>
+                        <td>Cancelled prompt</td>
+                        <td class="cn-text">已取消输入</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Installation Section -->
+        <section class="preview-section">
+            <h2 class="section-title">安装方法</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📥</div>
+                    <h3 class="feature-title">方法一：下载发布版</h3>
+                    <p class="feature-desc">
+                        1. 进入 Releases 页面下载最新版本<br>
+                        2. 解压到 Obsidian 插件目录<br>
+                        3. 在设置中启用插件
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📂</div>
+                    <h3 class="feature-title">方法二：手动安装</h3>
+                    <p class="feature-desc">
+                        1. 下载插件文件到插件目录<br>
+                        2. 重启 Obsidian<br>
+                        3. 启用 Templater 模板
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>
+            基于 <a href="https://github.com/SilentVoid13/Templater">SilentVoid13/Templater</a> 开发
+        </p>
+        <p style="margin-top: 1rem;">
+            汉化版仓库：<a href="https://github.com/Yungong/Templater-CN">github.com/Yungong/Templater-CN</a>
+        </p>
+        <p style="margin-top: 2rem; font-size: 0.85rem;">
+            本项目仅供学习交流，请勿用于商业用途
+        </p>
+    </footer>
+
+    <script>
+        // Toggle interaction
+        document.querySelectorAll('.toggle').forEach(toggle => {
+            toggle.addEventListener('click', () => {
+                toggle.classList.toggle('active');
+            });
+        });
+
+        // Smooth scroll animation
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.feature-card, .settings-preview, .comparison-table').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'all 0.6s ease';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
